@@ -1,35 +1,54 @@
-# Root .htaccess for shared hosting (e.g. Hostinger) where the domain points at
-# the project folder instead of /public. Serves the site from /public and
-# blocks every private Laravel file and folder.
+# ---------------------------------------------------------------------------
+# Crinkle Nest — single .htaccess for shared hosting (Hostinger)
+# Lives in the project root (public_html). No .htaccess is needed in /public.
+#  - forces one canonical host (no www)
+#  - blocks every private Laravel file/folder
+#  - serves real files from /public and sends everything else to Laravel
+# ---------------------------------------------------------------------------
 
-Options -Indexes
+Options -Indexes -MultiViews
+DirectoryIndex public/index.php index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Preserve Authorization header
+    # Pass the Authorization header to PHP
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Never expose private files / folders (403 Forbidden)
+    # 1) www -> non-www (one canonical domain for Google)
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+
+    # 2) Clean up old URLs typed/linked by visitors
+    #    /index.php/menu -> /menu   and   /public/menu -> /menu
+    RewriteCond %{THE_REQUEST} \s/+(public/)?index\.php[/?\s] [NC]
+    RewriteRule ^(public/)?index\.php/?(.*)$ /$2 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} \s/+public/ [NC]
+    RewriteRule ^public/(.*)$ /$1 [R=301,L,NE]
+
+    # 3) Never expose private files and folders (403 Forbidden)
     RewriteRule ^(\.env.*|\.git.*|\.claude|\.editorconfig|\.phpunit.*|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|README\.md)(/|$) - [F,L,NC]
     RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor|node_modules|stitch_crinkle_nest_bakery_website)(/|$) - [F,L,NC]
     RewriteRule ^storage/(logs|framework|app)(/|$) - [F,L,NC]
 
-    # Old links like /index.php/menu -> /menu
-    RewriteCond %{THE_REQUEST} \s/+(public/)?index\.php[/?\s] [NC]
-    RewriteRule ^(public/)?index\.php/?(.*)$ /$2 [R=301,L,NE]
+    # 4) Requests already mapped into /public (internal pass) — stop here
+    RewriteRule ^public/ - [L]
 
-    # Old links that include /public/ -> clean URL
-    RewriteCond %{THE_REQUEST} \s/+public/ [NC]
-    RewriteRule ^public/(.*)$ /$1 [R=301,L,NE]
+    # 5) Remove trailing slashes from URLs (Laravel convention)
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [R=301,L]
 
-    # Serve everything from /public (its own .htaccess sends routes to Laravel)
-    RewriteCond %{REQUEST_URI} !^/public/
+    # 6) Real files (images, uploads, favicon, Google verification file) from /public
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # 7) Everything else -> Laravel front controller
+    RewriteRule ^ public/index.php [L]
 </IfModule>
 
-# Fallback if mod_rewrite is unavailable: at least block the obvious secrets
+# Fallback when mod_rewrite is unavailable: block the obvious secrets
 <FilesMatch "^(\.env.*|composer\.(json|lock)|artisan|phpunit\.xml|package(-lock)?\.json|.*\.log)$">
     Require all denied
 </FilesMatch>

@@ -275,7 +275,7 @@
                         <span class="tracking-wide">Confirm &amp; Order via WhatsApp</span>
                     </button>
                     <p class="font-body-sm text-[11px] text-center text-on-surface-variant">{{ setting('whatsapp_checkout_note', 'Instant receipt, UPI link, and live baker chat pinged immediately') }}</p>
-                    @if(setting('online_payment_enabled', '1') === '1')
+                    @if(setting('online_payment_enabled', '1') === '1' || app(\App\Services\Razorpay::class)->isEnabled())
                     <button form="checkoutForm" name="payment_method" value="online" type="submit" class="w-full py-space-sm px-space-md bg-surface-container text-primary rounded-full font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container-high transition-all duration-200">
                         <span class="material-symbols-outlined text-[18px] text-secondary">credit_card</span>
                         <span>{{ setting('online_payment_label', 'Pay Online via UPI / Card / Netbanking') }}</span>

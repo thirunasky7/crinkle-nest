@@ -53,6 +53,29 @@ class OrderAdminController extends Controller
         return back()->with('success', 'Order updated.');
     }
 
+    /** Full or partial refund of a Razorpay payment. */
+    public function refund(Request $request, Order $order, \App\Services\Razorpay $razorpay)
+    {
+        abort_unless($order->paidViaRazorpay(), 422, 'This order has no captured Razorpay payment.');
+        $data = $request->validate(['amount' => 'nullable|numeric|min:1|max:'.(float) $order->total]);
+
+        $amount = isset($data['amount']) ? (int) round((float) $data['amount'] * 100) : null;
+        try {
+            $refund = $razorpay->refund($order->razorpay_payment_id, $amount);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Refund failed: '.$e->getMessage());
+        }
+
+        $full = $amount === null || $amount >= \App\Services\Razorpay::amountFor($order);
+        $order->forceFill([
+            'payment_status' => $full ? 'refunded' : 'paid',
+            'payment_note' => mb_substr('Razorpay refund '.money(($refund['amount'] ?? $amount ?? 0) / 100).' • '.($refund['id'] ?? ''), 0, 120),
+            'refunded_at' => now(),
+        ])->save();
+
+        return back()->with('success', ($full ? 'Full' : 'Partial').' refund of '.money(($refund['amount'] ?? 0) / 100).' started. Razorpay usually settles it to the customer in 5–7 working days.');
+    }
+
     public function destroy(Order $order)
     {
         $order->delete();

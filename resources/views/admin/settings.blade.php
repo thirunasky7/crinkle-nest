@@ -8,6 +8,44 @@
         <a href="{{ route('admin.settings', ['group' => $gk]) }}" class="adm-btn {{ $group === $gk ? 'adm-btn-primary' : 'adm-btn-soft' }}">{{ $gl }}</a>
     @endforeach
 </div>
+@if($group === 'payment' && $razorpay)
+<div class="adm-card mb-5 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary">account_balance</span>
+            <div>
+                <h2 class="font-headline-sm text-[18px] text-primary">Razorpay</h2>
+                <p class="text-sm text-on-surface-variant">UPI, cards, netbanking and wallets on the “Pay Online” checkout button.</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            @if($razorpay->isEnabled())
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800">Live at checkout</span>
+            @elseif(setting('razorpay_enabled') === '1')
+                <span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container">Enabled, keys missing</span>
+            @else
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">Off</span>
+            @endif
+            <span class="px-2.5 py-1 rounded-full {{ $razorpay->mode() === 'live' ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-tertiary-fixed text-on-tertiary-fixed' }}">{{ ucfirst($razorpay->mode()) }} mode</span>
+            <span class="px-2.5 py-1 rounded-full {{ $razorpay->hasWebhookSecret() ? 'bg-emerald-50 text-emerald-800' : 'bg-surface-container-high text-on-surface-variant' }}">Webhook {{ $razorpay->hasWebhookSecret() ? 'secured' : 'not set' }}</span>
+        </div>
+    </div>
+    <div>
+        <label class="adm-label" for="rzp_webhook_url">Webhook URL (paste in Razorpay Dashboard → Webhooks)</label>
+        <div class="flex gap-2">
+            <input id="rzp_webhook_url" type="text" readonly value="{{ route('payment.webhook') }}" class="adm-input font-mono !text-xs" onclick="this.select()">
+            <button type="button" class="adm-btn adm-btn-soft shrink-0" onclick="navigator.clipboard.writeText(document.getElementById('rzp_webhook_url').value);this.querySelector('span:last-child').textContent='Copied'"><span class="material-symbols-outlined">content_copy</span><span>Copy</span></button>
+        </div>
+        <p class="adm-help">Active events: <code>payment.captured</code>, <code>payment.failed</code>, <code>order.paid</code>. Use the same secret as “Webhook secret” below.</p>
+    </div>
+    @if($razorpay->isConfigured())
+    <form method="POST" action="{{ route('admin.settings.razorpay-test') }}">
+        @csrf
+        <button class="adm-btn adm-btn-soft"><span class="material-symbols-outlined">wifi_tethering</span>Test connection</button>
+    </form>
+    @endif
+</div>
+@endif
 <form method="POST" action="{{ route('admin.settings.save') }}" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="group" value="{{ $group }}">
@@ -40,6 +78,17 @@
                                         @if($s->value)<label class="text-xs text-error flex items-center gap-1"><input type="checkbox" name="remove[{{ $s->key }}]" value="1"> Remove</label>@endif
                                     </div>
                                 </div>
+                                @break
+                            @case('secret')
+                                <input id="s_{{ $s->key }}" type="password" name="values[{{ $s->key }}]" value="" autocomplete="new-password" placeholder="{{ $s->value ? '•••••••• saved (ends '.substr($s->value, -4).') — leave blank to keep' : 'Not set' }}" class="adm-input font-mono">
+                                @if($s->value)<label class="text-xs text-error flex items-center gap-1 mt-1"><input type="checkbox" name="remove[{{ $s->key }}]" value="1"> Clear saved value</label>@endif
+                                @break
+                            @case('select')
+                                <select id="s_{{ $s->key }}" name="values[{{ $s->key }}]" class="adm-input">
+                                    @foreach(\App\Models\Setting::OPTIONS[$s->key] ?? [] as $ov => $ol)
+                                        <option value="{{ $ov }}" @selected((string) $s->value === (string) $ov)>{{ $ol }}</option>
+                                    @endforeach
+                                </select>
                                 @break
                             @case('color')
                                 <div class="flex items-center gap-2">

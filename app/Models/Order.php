@@ -11,6 +11,8 @@ class Order extends Model
     protected $casts = [
         'custom_date' => 'date',
         'delivered_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'refunded_at' => 'datetime',
         'subtotal' => 'decimal:2',
         'delivery_fee' => 'decimal:2',
         'discount' => 'decimal:2',
@@ -18,6 +20,7 @@ class Order extends Model
     ];
 
     public const STATUSES = [
+        'pending_payment' => 'Awaiting Payment',
         'confirmed' => 'Order Confirmed',
         'baking' => 'Baking in Hearth',
         'packing' => 'Packing',
@@ -28,7 +31,7 @@ class Order extends Model
 
     public const ACTIVE_STATUSES = ['confirmed', 'baking', 'packing', 'dispatched'];
 
-    public const PAYMENT_STATUSES = ['pending' => 'Pending', 'paid' => 'Paid', 'refunded' => 'Refunded'];
+    public const PAYMENT_STATUSES = ['pending' => 'Pending', 'paid' => 'Paid', 'failed' => 'Failed', 'refunded' => 'Refunded'];
 
     public function items()
     {
@@ -38,6 +41,17 @@ class Order extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Online (Razorpay) order created but not paid yet. */
+    public function awaitingPayment(): bool
+    {
+        return $this->status === 'pending_payment' && ! in_array($this->payment_status, ['paid', 'refunded'], true);
+    }
+
+    public function paidViaRazorpay(): bool
+    {
+        return $this->payment_status === 'paid' && (bool) $this->razorpay_payment_id;
     }
 
     public function isActive(): bool

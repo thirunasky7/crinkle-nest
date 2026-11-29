@@ -35,6 +35,19 @@
             <div><div class="adm-label">Slot</div>{{ $order->slot_label ?: '—' }}@if($order->custom_date)<br>Date: {{ $order->custom_date->format('d M Y') }}@endif</div>
             <div><div class="adm-label">Gift note</div>{{ $order->gift_note ?: '—' }}</div>
             <div><div class="adm-label">Marketing source</div>{{ $order->utm_source ?: 'direct' }} / {{ $order->utm_medium ?: 'none' }}@if($order->utm_campaign)<br>Campaign: {{ $order->utm_campaign }}@endif @if($order->landing_page)<br><span class="text-xs text-outline">Landed on {{ $order->landing_page }}</span>@endif</div>
+            @if($order->razorpay_order_id)<div class="md:col-span-2"><div class="adm-label">Razorpay</div>
+                <div class="font-mono text-xs leading-6">Order: {{ $order->razorpay_order_id }}@if($order->razorpay_payment_id)<br>Payment: <a class="text-secondary underline" target="_blank" rel="noopener" href="https://dashboard.razorpay.com/app/payments/{{ $order->razorpay_payment_id }}">{{ $order->razorpay_payment_id }}</a>@endif</div>
+                @if($order->paid_at)<div class="text-xs text-emerald-700 font-semibold mt-1">Paid {{ $order->paid_at->format('d M Y, h:i A') }}</div>@endif
+                @if($order->refunded_at)<div class="text-xs text-secondary font-semibold">Refund started {{ $order->refunded_at->format('d M Y, h:i A') }}</div>@endif
+                @if($order->paidViaRazorpay())
+                <form method="POST" action="{{ route('admin.orders.refund', $order) }}" class="mt-3 flex flex-wrap items-end gap-2" onsubmit="return confirm('Send this refund through Razorpay? This cannot be undone.')">
+                    @csrf
+                    <div><label class="adm-label">Refund amount ({{ setting('currency_symbol', '₹') }})</label><input name="amount" type="number" step="0.01" min="1" max="{{ $order->total }}" placeholder="Full {{ $order->total }}" class="adm-input !py-1.5 w-40"></div>
+                    <button class="adm-btn adm-btn-danger"><span class="material-symbols-outlined">currency_exchange</span>Refund via Razorpay</button>
+                </form>
+                <p class="adm-help">Leave the amount blank for a full refund.</p>
+                @endif
+            </div>@endif
             @if($order->rating)<div><div class="adm-label">Customer rating</div>{{ str_repeat('★', $order->rating) }} {{ $order->review }}</div>@endif
         </div>
     </div>

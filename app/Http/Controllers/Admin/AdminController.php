@@ -58,12 +58,12 @@ class AdminController extends Controller
             'stats' => [
                 'orders_today' => Order::whereDate('created_at', today())->count(),
                 'active_orders' => Order::whereIn('status', Order::ACTIVE_STATUSES)->count(),
-                'revenue_month' => Order::where('status', '!=', 'cancelled')->where('created_at', '>=', now()->startOfMonth())->sum('total'),
+                'revenue_month' => Order::whereNotIn('status', ['cancelled', 'pending_payment'])->where('created_at', '>=', now()->startOfMonth())->sum('total'),
                 'customers' => User::where('is_admin', false)->count(),
                 'products' => Product::where('is_active', true)->count(),
                 'unread' => ContactMessage::where('is_read', false)->count(),
             ],
-            'sources' => Order::where('created_at', '>=', now()->subDays(30))->where('status', '!=', 'cancelled')
+            'sources' => Order::where('created_at', '>=', now()->subDays(30))->whereNotIn('status', ['cancelled', 'pending_payment'])
                 ->selectRaw("COALESCE(utm_source, 'direct') as source, COUNT(*) as orders, SUM(total) as revenue")
                 ->groupBy('source')->orderByDesc('revenue')->take(8)->get(),
             'subscriberCount' => \App\Models\Subscriber::where('is_active', true)->count(),
@@ -79,8 +79,9 @@ class AdminController extends Controller
     {
         $group = $request->query('group', 'general');
         $settings = Setting::where('group', $group)->orderBy('sort')->get();
+        $razorpay = $group === 'payment' ? app(\App\Services\Razorpay::class) : null;
 
-        return view('admin.settings', compact('group', 'settings'));
+        return view('admin.settings', compact('group', 'settings', 'razorpay'));
     }
 
     public function saveSettings(Request $request)
@@ -101,6 +102,18 @@ class AdminController extends Controller
                 }
             } elseif ($s->type === 'boolean') {
                 $s->value = $request->boolean('values.'.$s->key) ? '1' : '0';
+            } elseif ($s->type === 'secret') {
+                // Blank keeps the saved secret; the "clear" box removes it.
+                if ($request->boolean('remove.'.$s->key)) {
+                    $s->value = null;
+                } elseif (trim((string) $request->input('values.'.$s->key)) !== '') {
+                    $s->value = trim((string) $request->input('values.'.$s->key));
+                }
+            } elseif ($s->type === 'select') {
+                $options = Setting::OPTIONS[$s->key] ?? [];
+                if (array_key_exists((string) $request->input('values.'.$s->key), $options)) {
+                    $s->value = $request->input('values.'.$s->key);
+                }
             } elseif ($request->has('values.'.$s->key)) {
                 $s->value = $request->input('values.'.$s->key);
             }
@@ -108,7 +121,24 @@ class AdminController extends Controller
         }
         Setting::flush();
 
+        if ($group === 'payment' && setting('razorpay_enabled') === '1' && ! app(\App\Services\Razorpay::class)->isConfigured()) {
+            return redirect()->route('admin.settings', ['group' => $group])
+                ->with('error', 'Saved, but Razorpay stays off at checkout until the Key ID and Key Secret for '.setting('razorpay_mode', 'test').' mode are filled in.');
+        }
+
         return redirect()->route('admin.settings', ['group' => $group])->with('success', 'Settings saved.');
+    }
+
+    /** "Test connection" on Settings → Payment Gateway: calls the Razorpay API with the saved keys. */
+    public function testRazorpay(\App\Services\Razorpay $razorpay)
+    {
+        try {
+            $razorpay->ping();
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Razorpay connection failed ('.$razorpay->mode().' mode): '.$e->getMessage());
+        }
+
+        return back()->with('success', 'Razorpay connection works in '.$razorpay->mode().' mode.');
     }
 
     /* ---------- Admin profile ---------- */

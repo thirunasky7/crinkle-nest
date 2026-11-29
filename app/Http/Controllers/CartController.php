@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\DeliverySlot;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Razorpay;
 use App\Support\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -102,8 +103,12 @@ class CartController extends Controller
             return back()->withInput()->withErrors(['custom_date' => 'Please choose a date for your custom slot.']);
         }
 
+        // "Pay Online" goes through Razorpay when it is switched on in Admin → Settings → Payment Gateway.
+        // The order waits as "Awaiting Payment" (basket kept, coupon not consumed) until payment is verified.
+        $useGateway = $data['payment_method'] === 'online' && app(Razorpay::class)->isEnabled();
+
         $user = $request->user();
-        $order = DB::transaction(function () use ($data, $summary, $slot, $user) {
+        $order = DB::transaction(function () use ($data, $summary, $slot, $user, $useGateway) {
             $order = Order::create([
                 'order_number' => 'TMP-'.uniqid(),
                 'user_id' => $user?->id,
@@ -121,8 +126,8 @@ class CartController extends Controller
                 'discount' => $summary['discount'],
                 'coupon_code' => $summary['coupon']?->code,
                 'total' => $summary['total'],
-                'status' => 'confirmed',
-                'payment_method' => $data['payment_method'],
+                'status' => $useGateway ? 'pending_payment' : 'confirmed',
+                'payment_method' => $useGateway ? 'razorpay' : $data['payment_method'],
                 'payment_status' => 'pending',
                 'label' => $slot && $slot->is_custom ? 'Custom Bake' : null,
             ] + attribution());
@@ -139,7 +144,7 @@ class CartController extends Controller
                 ]);
             }
 
-            if ($summary['coupon']) {
+            if ($summary['coupon'] && ! $useGateway) {
                 $summary['coupon']->increment('used_count');
             }
 
@@ -155,6 +160,13 @@ class CartController extends Controller
             return $order->fresh('items');
         });
 
+        if (! $user) {
+            session()->push('guest_orders', $order->id);
+        }
+        if ($useGateway) {
+            return redirect()->route('payment.show', $order->order_number);
+        }
+
         Cart::clear();
         track_event('purchase', [
             'transaction_id' => $order->order_number,
@@ -165,10 +177,6 @@ class CartController extends Controller
             'payment_type' => $order->payment_method,
             'items' => $summary['lines']->map(fn ($l) => self::gaItem($l->product, $l->qty))->values()->all(),
         ]);
-        if (! $user) {
-            session()->push('guest_orders', $order->id);
-        }
-
         if ($data['payment_method'] === 'whatsapp') {
             $lines = $order->items->map(fn ($i) => '• '.$i->name.' x'.$i->qty.' = '.money($i->total))->implode("\n");
             $message = 'Hi '.setting('site_name', 'Crinkle Nest').", I would like to confirm my order #{$order->order_number}"

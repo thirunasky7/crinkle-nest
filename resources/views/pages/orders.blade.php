@@ -207,6 +207,9 @@
                             @endif
                         </div>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-xs w-full sm:w-auto">
+                            @if($o->awaitingPayment())
+                            <a href="{{ route('payment.show', $o->order_number) }}" class="w-full sm:w-auto justify-center px-space-md py-space-xs bg-primary text-on-primary rounded-full font-label-lg text-label-lg shadow-sm hover:bg-secondary transition-all flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">credit_card</span><span>Complete Payment</span></a>
+                            @endif
                             <form method="POST" action="{{ route('orders.reorder', $o->order_number) }}">
                                 @csrf
                                 <button class="w-full sm:w-auto justify-center px-space-md py-space-xs bg-secondary text-on-secondary rounded-full font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">restart_alt</span><span>Reorder with 1-Click</span></button>

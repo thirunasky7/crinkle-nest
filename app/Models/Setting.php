@@ -18,10 +18,16 @@ class Setting extends Model
         'social' => 'Social Links',
         'footer' => 'Footer',
         'checkout' => 'Checkout & Delivery',
+        'payment' => 'Payment Gateway',
         'rewards' => 'Rewards & Loyalty',
         'theme' => 'Theme Colors',
         'seo' => 'SEO & Search',
         'marketing' => 'Marketing & Tracking',
+    ];
+
+    /** Choices for settings of type "select". */
+    public const OPTIONS = [
+        'razorpay_mode' => ['test' => 'Test mode (no real money)', 'live' => 'Live mode (real payments)'],
     ];
 
     public static function allCached(): array
