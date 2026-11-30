@@ -39,7 +39,7 @@
     }, true);
 </script>
 @if($anyTracking && $consent)
-<div id="cnConsent" class="hidden fixed bottom-20 lg:bottom-6 left-4 right-4 lg:left-6 lg:right-auto lg:max-w-md z-[60] p-4 rounded-2xl bg-surface-container-lowest shadow-[0_24px_48px_-12px_rgba(42,23,12,0.25)] flex flex-col sm:flex-row items-start sm:items-center gap-3">
+<div id="cnConsent" class="hidden fixed bottom-[calc(92px+env(safe-area-inset-bottom))] lg:bottom-6 left-4 right-4 lg:left-6 lg:right-auto lg:max-w-md z-[60] p-4 rounded-2xl bg-surface-container-lowest shadow-[0_24px_48px_-12px_rgba(42,23,12,0.25)] flex flex-col sm:flex-row items-start sm:items-center gap-3">
     <div class="flex items-start gap-2.5">
         <span class="material-symbols-outlined text-secondary text-[22px]">cookie</span>
         <p class="font-body-sm text-body-sm text-on-surface-variant">{{ setting('cookie_consent_text', 'We use cookies to improve your experience.') }} @if(\App\Models\Page::where('slug', 'privacy-policy')->exists())<a href="{{ url('/page/privacy-policy') }}" class="text-secondary underline">Privacy</a>@endif</p>

@@ -73,9 +73,9 @@
                     <span class="text-on-surface-variant font-body-sm text-body-sm hidden sm:inline">• Placed {{ $o->created_at->isToday() ? 'today' : $o->created_at->format('d M') }} at {{ $o->created_at->format('g:i A') }}</span>
                 </div>
                 @if($o->target_arrival || $o->slot_label)
-                <div class="text-right">
-                    <span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wide">Target Arrival</span>
-                    <span class="font-title-md text-title-md text-secondary font-bold">{{ $o->target_arrival ?: $o->slot_label }}</span>
+                <div class="w-full sm:w-auto flex sm:block items-center justify-between gap-2 sm:text-right bg-secondary-fixed/40 sm:bg-transparent rounded-2xl px-3 py-2 sm:p-0">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant sm:block uppercase tracking-wide">Target Arrival</span>
+                    <span class="font-title-md text-[15px] leading-[20px] sm:text-title-md text-secondary font-bold text-right">{{ $o->target_arrival ?: $o->slot_label }}</span>
                 </div>
                 @endif
             </div>
@@ -97,13 +97,13 @@
             @endif
             <div class="pt-space-sm pb-space-md">
                 <h2 class="font-label-lg text-label-lg text-primary uppercase tracking-wider mb-space-sm">Items In This Batch</h2>
-                <div class="m-rail grid grid-cols-1 md:grid-cols-3 gap-space-md">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-space-md">
                     @foreach($o->items as $it)
-                    <div class="flex items-center gap-space-sm bg-surface-container-low/70 p-space-sm rounded-DEFAULT hover:bg-surface-container transition-colors">
-                        <img class="w-16 h-16 rounded-xl object-cover shadow-sm flex-shrink-0" alt="{{ $it->name }}" src="{{ media($it->image) }}">
+                    <div class="min-w-0 flex items-center gap-3 md:gap-space-sm bg-surface-container-low/70 p-2.5 md:p-space-sm rounded-2xl md:rounded-DEFAULT hover:bg-surface-container transition-colors">
+                        <img class="w-14 h-14 md:w-16 md:h-16 rounded-xl object-cover shadow-sm flex-shrink-0" alt="{{ $it->name }}" src="{{ media($it->image) }}">
                         <div class="min-w-0 flex-1">
-                            <span class="font-title-md text-title-md text-primary text-sm font-semibold truncate block">{{ $it->name }}</span>
-                            <span class="font-body-sm text-body-sm text-on-surface-variant">{{ $it->detail }}</span>
+                            <span class="font-title-md text-[14px] leading-[20px] text-primary font-semibold truncate block">{{ $it->name }}</span>
+                            <span class="font-body-sm text-[12px] leading-[17px] md:text-body-sm text-on-surface-variant truncate block">{{ $it->detail }}</span>
                             <div class="font-label-md text-label-md text-secondary font-bold mt-0.5">{{ $it->qty }} × {{ money($it->price) }}@if($it->qty > 1) ({{ money($it->total) }})@endif</div>
                         </div>
                     </div>
@@ -188,11 +188,11 @@
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm my-space-sm">
                         @foreach($o->items as $it)
-                        <div class="flex items-center gap-space-sm p-space-xs rounded-xl bg-surface-container-lowest">
-                            <img class="w-14 h-14 rounded-lg object-cover flex-shrink-0" alt="{{ $it->name }}" src="{{ media($it->image) }}">
+                        <div class="min-w-0 flex items-center gap-3 p-2 rounded-2xl bg-surface-container-lowest">
+                            <img class="w-14 h-14 rounded-xl object-cover flex-shrink-0" alt="{{ $it->name }}" src="{{ media($it->image) }}">
                             <div class="min-w-0 flex-1">
-                                <h4 class="font-title-md text-title-md text-primary text-sm font-semibold truncate">{{ $it->name }}</h4>
-                                <span class="font-body-sm text-body-sm text-on-surface-variant">{{ $it->detail }}</span>
+                                <h4 class="font-title-md text-[14px] leading-[20px] text-primary font-semibold truncate">{{ $it->name }}</h4>
+                                <span class="font-body-sm text-[12px] leading-[17px] md:text-body-sm text-on-surface-variant truncate block">{{ $it->detail }}</span>
                                 <div class="font-label-md text-label-md text-secondary font-bold">{{ $it->qty }} × {{ money($it->price) }}</div>
                             </div>
                         </div>

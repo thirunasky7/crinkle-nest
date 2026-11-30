@@ -85,6 +85,19 @@ class SiteTest extends TestCase
         $this->get('/cart')->assertSee('Your basket is waiting');
     }
 
+    public function test_mobile_tab_bar_falls_back_to_defaults_and_shows_basket_count(): void
+    {
+        \App\Models\Menu::where('location', 'mobile_tabbar')->delete();
+        $product = Product::firstOrFail();
+        $this->post(route('cart.add', $product), ['qty' => 3]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('aria-label="App navigation"', false)
+            ->assertSee('data-cart-badge="3"', false)
+            ->assertSee('Basket, 3 items', false)
+            ->assertSee(route('orders.index'), false);
+    }
+
     public function test_other_users_cannot_view_someone_elses_invoice(): void
     {
         $order = Order::firstOrFail();

@@ -26,16 +26,20 @@
             .m-rail.m-rail-sm>*{flex-basis:46%}
             .m-tight{padding-top:1.25rem!important;padding-bottom:1.25rem!important}
         }
-        .pb-safe{padding-bottom:env(safe-area-inset-bottom)}</style>
+        .pb-safe{padding-bottom:env(safe-area-inset-bottom)}
+        /* app feel on touch screens */
+        @media (max-width: 1023px){html{-webkit-tap-highlight-color:transparent}.cn-tab{transition:transform .12s ease}.cn-tab:active{transform:scale(.92)}}
+        @keyframes cnBump{0%{transform:scale(1)}30%{transform:scale(1.45)}55%{transform:scale(.9)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+        .cn-bump{animation:cnBump .6s ease .15s both}</style>
     @include('partials.tailwind-config')
     @stack('head')
     {!! setting('head_scripts') !!}
 </head>
-<body class="pb-20 lg:pb-0 bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<body class="pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0 bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
 @php $promoBar = setting('promo_bar_enabled', '0') === '1' && setting('promo_bar_text'); @endphp
 @include('partials.header', ['promoBar' => $promoBar])
 
-<main class="w-full {{ $promoBar ? 'pt-[116px]' : 'pt-20' }} bg-surface min-h-[calc(100vh-80px)]">
+<main class="w-full {{ $promoBar ? 'pt-[88px] lg:pt-[116px]' : 'pt-14 lg:pt-20' }} bg-surface min-h-[calc(100vh-80px)]">
     @include('partials.flash')
     @yield('content')
 </main>
@@ -52,7 +56,7 @@
     (function () {
         const btn = document.getElementById('mobileMenuToggle');
         const menu = document.getElementById('mobileMenu');
-        if (btn && menu) btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+        if (btn && menu) btn.addEventListener('click', () => { const open = !menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', open); btn.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'more_horiz'; });
         document.querySelectorAll('[data-dismiss-flash]').forEach(el => setTimeout(() => el.remove(), 6000));
     })();
 </script>

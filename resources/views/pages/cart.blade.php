@@ -46,38 +46,38 @@
         <div class="lg:col-span-7 flex flex-col gap-space-lg">
             <div class="bg-surface-container-lowest rounded-2xl p-space-md md:p-space-lg shadow-[0_4px_20px_-2px_rgba(61,35,20,0.05),0_2px_6px_-1px_rgba(200,125,56,0.04)]">
                 <div class="flex items-center justify-between pb-space-sm border-none mb-space-sm gap-2 flex-wrap">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary text-[22px]">cookie</span>
-                        <h2 class="font-title-md text-title-md text-primary font-semibold">{{ $head->x('items_title', 'Selected Bakehouse Goods') }} ({{ $s['count'] }} {{ \Illuminate\Support\Str::plural('item', $s['count']) }})</h2>
+                    <div class="flex items-start gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-secondary text-[22px] leading-[26px] shrink-0">cookie</span>
+                        <h2 class="font-title-md text-[16px] leading-[26px] sm:text-title-md text-primary font-semibold">{{ $head->x('items_title', 'Selected Bakehouse Goods') }} <span class="whitespace-nowrap text-on-surface-variant font-medium">({{ $s['count'] }} {{ \Illuminate\Support\Str::plural('item', $s['count']) }})</span></h2>
                     </div>
                     @if($head->x('items_badge'))<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full">{{ $head->x('items_badge') }}</span>@endif
                 </div>
                 @foreach($s['lines'] as $line)
                 @php $p = $line->product; @endphp
-                <div class="py-space-md flex flex-col sm:flex-row gap-space-md items-start sm:items-center bg-surface-container-low/50 rounded-xl p-space-sm {{ $loop->last ? '' : 'mb-space-sm' }} transition-all hover:bg-surface-container-low">
-                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+                <div class="flex flex-row gap-3 sm:gap-space-md items-start sm:items-center bg-surface-container-low/50 rounded-2xl p-3 sm:p-space-sm {{ $loop->last ? '' : 'mb-space-sm' }} transition-all hover:bg-surface-container-low">
+                    <div class="relative w-[76px] h-[76px] sm:w-24 sm:h-24 rounded-2xl overflow-hidden flex-shrink-0 bg-surface-container">
                         <img class="w-full h-full object-cover" alt="{{ $p->name }}" src="{{ media($p->image) }}">
-                        @if($p->image_tag)<span class="absolute bottom-1 left-1 bg-primary/90 text-on-primary font-label-sm text-[10px] px-1.5 py-0.5 rounded-full backdrop-blur-sm">{{ $p->image_tag }}</span>@endif
+                        @if($p->image_tag)<span class="absolute bottom-1 inset-x-1 text-center truncate whitespace-nowrap bg-primary/90 text-on-primary font-label-sm text-[9px] leading-[14px] px-1.5 py-0.5 rounded-full backdrop-blur-sm">{{ $p->image_tag }}</span>@endif
                     </div>
                     <div class="flex-1 min-w-0 w-full">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h3 class="font-title-md text-[16px] leading-snug text-primary font-semibold">{{ $p->name }}</h3>
-                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">{{ $p->detail_line ?: $p->short_description }}</p>
+                            <div class="min-w-0">
+                                <h3 class="font-title-md text-[15px] sm:text-[16px] leading-snug text-primary font-semibold line-clamp-2">{{ $p->name }}</h3>
+                                <p class="font-body-sm text-[12px] leading-[17px] sm:text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">{{ $p->detail_line ?: $p->short_description }}</p>
                             </div>
                             <div class="text-right flex-shrink-0">
-                                <span class="font-title-md text-title-md text-primary block">{{ money($line->total) }}</span>
-                                <span class="font-label-sm text-[11px] text-secondary">{{ $line->qty > 1 ? money($p->price).' × '.$line->qty : money($p->price).' each' }}</span>
+                                <span class="font-title-md text-[16px] leading-[22px] sm:text-title-md text-primary block whitespace-nowrap">{{ money($line->total) }}</span>
+                                <span class="font-label-sm text-[11px] text-secondary whitespace-nowrap">{{ $line->qty > 1 ? money($p->price).' × '.$line->qty : money($p->price).' each' }}</span>
                             </div>
                         </div>
-                        <div class="flex flex-wrap items-center justify-between gap-space-xs mt-space-xs pt-2">
-                            <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+                            <div class="flex items-center gap-2 min-w-0">
                                 @if($p->tag)
                                 <span class="inline-flex items-center gap-1 font-label-sm text-[11px] bg-tertiary-fixed text-primary px-2 py-0.5 rounded-full font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> {{ $p->tag }}</span>
                                 @endif
                                 @if($p->tag_note)<span class="font-label-sm text-[11px] text-on-surface-variant/80 hidden sm:inline">{{ $p->tag_note }}</span>@endif
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 ml-auto">
                                 <form method="POST" action="{{ route('cart.update', $p) }}" class="inline-flex items-center bg-surface-container rounded-full p-1 shadow-inner">
                                     @csrf @method('PATCH')
                                     <button aria-label="Decrease quantity" name="qty" value="{{ $line->qty - 1 }}" class="w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-fixed hover:text-on-secondary-fixed transition-colors" type="submit"><span class="material-symbols-outlined text-[16px]">{{ $line->qty > 1 ? 'remove' : 'delete' }}</span></button>
@@ -91,17 +91,17 @@
                 @endforeach
 
                 @if($upsell && ! $s['lines']->contains(fn ($l) => $l->product->id === $upsell->id))
-                <div class="mt-space-md p-space-sm bg-secondary-fixed/30 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
-                    <div class="flex items-center gap-3">
+                <div class="mt-space-md p-3 sm:p-space-sm bg-secondary-fixed/30 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-space-sm">
+                    <div class="flex items-start sm:items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0 shadow-sm"><span class="material-symbols-outlined text-[20px]">{{ $upsell->icon ?: 'liquor' }}</span></div>
                         <div>
-                            <p class="font-title-md text-[14px] text-primary font-semibold">Pair with {{ $upsell->name }}</p>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $upsell->short_description }} (+{{ money($upsell->price) }})</p>
+                            <p class="font-title-md text-[14px] leading-[20px] text-primary font-semibold">Pair with {{ $upsell->name }}</p>
+                            <p class="font-body-sm text-[12px] leading-[17px] sm:text-body-sm text-on-surface-variant mt-0.5">{{ $upsell->short_description }} (+{{ money($upsell->price) }})</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('cart.add', $upsell) }}" class="self-end sm:self-auto">
                         @csrf
-                        <button class="px-3.5 py-1.5 bg-primary text-on-primary rounded-full font-label-sm text-label-sm hover:bg-secondary transition-all shadow-sm flex-shrink-0 flex items-center gap-1" type="submit"><span class="material-symbols-outlined text-[14px]">add</span><span>Add</span></button>
+                        <button class="h-9 px-4 bg-primary text-on-primary rounded-full font-label-md text-label-md leading-none hover:bg-secondary active:scale-95 transition-all shadow-sm flex-shrink-0 flex items-center justify-center gap-1" type="submit"><span class="material-symbols-outlined text-[14px]">add</span><span>Add</span></button>
                     </form>
                 </div>
                 @endif
@@ -129,7 +129,7 @@
                         <span class="material-symbols-outlined text-secondary text-[22px]">local_shipping</span>
                         <h2 class="font-title-md text-title-md text-primary font-semibold">Delivery &amp; Customer Information</h2>
                     </div>
-                    <span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">Step 2 of 2</span>
+                    <span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider whitespace-nowrap shrink-0">Step 2 of 2</span>
                 </div>
                 <form id="checkoutForm" method="POST" action="{{ route('checkout') }}">
                     @csrf
