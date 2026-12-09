@@ -267,6 +267,7 @@ class SiteTest extends TestCase
         $html = $this->get('/')->getContent();
         $this->assertStringContainsString('<link rel="canonical" href="https://crinklenest.com/">', $html);
         $this->assertStringContainsString('property="og:image"', $html);
+        $this->assertStringContainsString('<meta name="business-profile-verification" content="JEttw_AUtuA5HYfpTVGrHi9oBiDugO4TQKekv0kyKXU">', $html);
         $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
         $this->assertStringContainsString('index, follow', $html);
         preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $html, $m);

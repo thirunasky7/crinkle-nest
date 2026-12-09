@@ -48,6 +48,7 @@
 @if(setting('bing_site_verification'))<meta name="msvalidate.01" content="{{ setting('bing_site_verification') }}">@endif
 @if(setting('facebook_domain_verification'))<meta name="facebook-domain-verification" content="{{ setting('facebook_domain_verification') }}">@endif
 @if(setting('pinterest_verification'))<meta name="p:domain_verify" content="{{ setting('pinterest_verification') }}">@endif
+<meta name="business-profile-verification" content="JEttw_AUtuA5HYfpTVGrHi9oBiDugO4TQKekv0kyKXU">
 
 {{-- Local SEO --}}
 @if(setting('address_city'))<meta name="geo.placename" content="{{ setting('address_city') }}">@endif
